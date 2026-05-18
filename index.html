@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator Hub | deepak.dev.studio</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{
+  background:#0b0b14;
+  color:white;
+}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;
+  width:220px;
+  height:100vh;
+  background:#141428;
+  padding:20px;
+}
+
+.sidebar h2{
+  color:#00ffcc;
+}
+
+.brand{
+  font-size:12px;
+  color:#aaa;
+  margin-top:5px;
+}
+
+.menu div{
+  padding:10px;
+  margin:8px 0;
+  background:#1c1c33;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.menu div:hover{
+  background:#00ffcc;
+  color:black;
+}
+
+/* MAIN */
+.main{
+  margin-left:240px;
+  padding:20px;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+header h1{
+  color:#00ffcc;
+  font-size:20px;
+}
+
+.creator{
+  font-size:12px;
+  color:#aaa;
+}
+
+/* BOX */
+.box{
+  background:#1a1a2e;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:20px;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border:none;
+  border-radius:8px;
+}
+
+button{
+  padding:10px 15px;
+  background:#00ffcc;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:15px;
+}
+
+.card{
+  background:#1c1c33;
+  padding:10px;
+  border-radius:10px;
+}
+
+/* FOOTER */
+footer{
+  margin-top:30px;
+  text-align:center;
+  color:#aaa;
+  font-size:12px;
+}
+
+a{
+  color:#00ffcc;
+}
+iframe{
+  width:100%;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>🎬 Creator Hub</h2>
+  <div class="brand">by deepak.dev.studio</div>
+
+  <div class="menu">
+    <div onclick="show('youtube')">📺 YouTube</div>
+    <div onclick="show('instagram')">📸 Instagram</div>
+    <div onclick="show('dashboard')">📊 Dashboard</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<header>
+  <h1>🔥 Creator Dashboard</h1>
+  <div class="creator">deepak.dev.studio</div>
+</header>
+
+<!-- YOUTUBE -->
+<div id="youtube">
+
+<div class="box">
+  <h3>📺 Add YouTube Video</h3>
+  <input id="ytTitle" placeholder="Video Title">
+  <input id="ytLink" placeholder="YouTube Link">
+  <button onclick="addYT()">Add</button>
+</div>
+
+<div class="grid" id="ytList"></div>
+
+</div>
+
+<!-- INSTAGRAM -->
+<div id="instagram" style="display:none;">
+
+<div class="box">
+  <h3>📸 Add Instagram Post</h3>
+  <input id="igTitle" placeholder="Post Title">
+  <input id="igLink" placeholder="Instagram Link">
+  <button onclick="addIG()">Add</button>
+</div>
+
+<div class="grid" id="igList"></div>
+
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" style="display:none;">
+  <div class="box">
+    <h3>📊 Stats</h3>
+    <p id="stats"></p>
+  </div>
+</div>
+
+<footer>
+  🚀 Built by <b>deepak.dev.studio</b> | Instagram: 
+  <a href="https://instagram.com/deepak.dev.studio" target="_blank">@deepak.dev.studio</a>
+</footer>
+
+</div>
+
+<script>
+
+let ytVideos = JSON.parse(localStorage.getItem("yt") || "[]");
+let igPosts = JSON.parse(localStorage.getItem("ig") || "[]");
+
+function show(page){
+  document.getElementById("youtube").style.display="none";
+  document.getElementById("instagram").style.display="none";
+  document.getElementById("dashboard").style.display="none";
+
+  document.getElementById(page).style.display="block";
+}
+
+/* YT EMBED */
+function getYT(url){
+  let id=url.split("v=")[1];
+  if(!id) id=url.split("/").pop();
+  return "https://www.youtube.com/embed/"+id;
+}
+
+/* ADD YT */
+function addYT(){
+  ytVideos.push({
+    title:ytTitle.value,
+    link:ytLink.value
+  });
+
+  localStorage.setItem("yt",JSON.stringify(ytVideos));
+  renderYT();
+}
+
+/* ADD IG */
+function addIG(){
+  igPosts.push({
+    title:igTitle.value,
+    link:igLink.value
+  });
+
+  localStorage.setItem("ig",JSON.stringify(igPosts));
+  renderIG();
+}
+
+/* RENDER YT */
+function renderYT(){
+  let box=document.getElementById("ytList");
+  box.innerHTML="";
+
+  ytVideos.forEach(v=>{
+    box.innerHTML+=`
+      <div class="card">
+        <h4>${v.title}</h4>
+        <iframe height="180" src="${getYT(v.link)}"></iframe>
+      </div>
+    `;
+  });
+
+  updateStats();
+}
+
+/* RENDER IG */
+function renderIG(){
+  let box=document.getElementById("igList");
+  box.innerHTML="";
+
+  igPosts.forEach(v=>{
+    box.innerHTML+=`
+      <div class="card">
+        <h4>${v.title}</h4>
+        <a href="${v.link}" target="_blank">Open Instagram Post</a>
+      </div>
+    `;
+  });
+
+  updateStats();
+}
+
+/* STATS */
+function updateStats(){
+  document.getElementById("stats").innerHTML=`
+    📺 YouTube: ${ytVideos.length}<br>
+    📸 Instagram: ${igPosts.length}<br>
+    👨‍💻 Developer: deepak.dev.studio
+  `;
+}
+
+renderYT();
+renderIG();
+updateStats();
+
+</script>
+
+</body>
+</html>
